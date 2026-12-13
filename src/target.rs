@@ -308,6 +308,9 @@ mod tests {
             assert!(digits.bytes().all(|b| b.is_ascii_digit()), "{prompt}");
             assert_eq!(rest, " say \"hi\"");
         }
-        assert!(prompts.iter().any(|p| p != &prompts[0]), "prefixes never change");
+        assert!(
+            prompts.iter().any(|p| p != &prompts[0]),
+            "prefixes never change"
+        );
     }
 }

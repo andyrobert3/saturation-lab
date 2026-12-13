@@ -1,0 +1,26 @@
+{
+  "config": {
+    "name": "vllm-metal-open-13.5-r1",
+    "target_url": "http://127.0.0.1:8000",
+    "model": "mlx-community/Meta-Llama-3.1-8B-Instruct-4bit",
+    "prompt": "Explain saturation in one sentence.",
+    "mode": "open",
+    "rate": 13.5,
+    "duration_s": 60.0,
+    "warmup_s": 10.0,
+    "max_in_flight": 512,
+    "concurrency": 1,
+    "request_timeout_s": 120.0,
+    "channel_capacity": 65536,
+    "target_notes": "launch=vllm serve mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --host 127.0.0.1 --port 8000 --max-model-len 8192 --gpu-memory-utilization 0.60; cache=no explicit launch flag (effective setting not verified); power=not recorded; model revision=not pinned"
+  },
+  "provenance": {
+    "tool": "0.1.0",
+    "git_sha": "unknown",
+    "hostname": "redacted",
+    "anchor_wall_unix_ns": 1791729237883201000,
+    "run_started_utc": "20261011T143357Z",
+    "target_url": "http://127.0.0.1:8000",
+    "target_version": "{\"version\":\"0.30.0\"}"
+  }
+}

@@ -35,10 +35,10 @@ fn interval_ns(rate_hz: f64) -> f64 {
 struct ArrivalSchedule {
     next_ns: u64,
     end_ns: u64,
-    i: u64,               // Uniform ladder counter
-    interval_ns: f64,     // Uniform: 1e9/rate
-    rate: f64,            // Poisson: arrivals per second
-    rng: Option<StdRng>,  // Poisson only
+    i: u64,                    // Uniform ladder counter
+    interval_ns: f64,          // Uniform: 1e9/rate
+    rate: f64,                 // Poisson: arrivals per second
+    rng: Option<StdRng>,       // Poisson only
     gamma: Option<Gamma<f64>>, // Gamma only: inter-arrival seconds
 }
 
@@ -85,8 +85,9 @@ impl ArrivalSchedule {
         match self.rng.as_mut() {
             None => {
                 self.i += 1;
-                self.next_ns =
-                    (self.i as f64 * self.interval_ns).round().min(u64::MAX as f64) as u64;
+                self.next_ns = (self.i as f64 * self.interval_ns)
+                    .round()
+                    .min(u64::MAX as f64) as u64;
             }
             Some(rng) => {
                 // Exponential inter-arrival: u uniform in (0,1), x = -ln(u)/λ
@@ -311,7 +312,11 @@ mod tests {
         let mean = gaps.iter().sum::<f64>() / gaps.len() as f64;
         let var = gaps.iter().map(|g| (g - mean).powi(2)).sum::<f64>() / gaps.len() as f64;
         assert!((mean / 20_000_000.0 - 1.0).abs() < 0.03, "mean gap {mean}");
-        assert!((var.sqrt() / mean / 2.0 - 1.0).abs() < 0.05, "cv {}", var.sqrt() / mean);
+        assert!(
+            (var.sqrt() / mean / 2.0 - 1.0).abs() < 0.05,
+            "cv {}",
+            var.sqrt() / mean
+        );
     }
 
     #[test]

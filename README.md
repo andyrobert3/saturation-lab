@@ -1,5 +1,63 @@
 # saturation-lab
 
+[![CI](https://github.com/andyrobert3/saturation-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/andyrobert3/saturation-lab/actions/workflows/ci.yml)
+
+> **Scope and limits.** All results come from narrow test conditions. Do not
+> apply the numbers to other systems.
+>
+> - One Mac (Apple M4 Pro, 64 GB), vLLM 0.30.0 (Metal).
+> - One model: Llama 3.1 8B, 4-bit.
+> - 16 output tokens for each request, and one short prompt.
+> - The client and the server run on the same machine.
+> - The capacity margin is very small. At 12 req/s, the margin is about 0.2%.
+>   A small change in GPU clock can move the server into overload.
+
+![Served and good requests per second against offered rate. Served rate stops near 11.3 req/s; good requests fall to 0 at 12 req/s.](docs/img/saturation.png)
+
+*Open-loop sweep on vLLM 0.30.0, one 60 s run for each rate. The data is in
+[`examples/sample-runs/`](examples/sample-runs/).*
+
+## 60-second quick start
+
+You need Rust 1.85 or newer ([rustup.rs](https://rustup.rs)).
+
+```bash
+git clone https://github.com/andyrobert3/saturation-lab && cd saturation-lab
+cargo build --release
+./target/release/mock 4 0.05 8123      # terminal 1: mock server, capacity 80 req/s
+./target/release/satlab --config config.json --rate 100 --duration 10 --runs-dir runs/demo   # terminal 2
+```
+
+`satlab` sends 100 req/s to a server that can serve 80 req/s. Expected output
+(from a run on the M4 Pro; your numbers will be a little different):
+
+```text
+  sent:        100.0 req/s (fired 1000)
+  served:      78.1 req/s (completed ok in window 547)
+  records:     1000 (300 warmup, 700 in window, 547 completed ok in window)  clipped 0  dropped 0  late dispatches 0.00%
+  E2E          p50 1869.6ms  p95 2757.8ms  p99 2835.3ms  p999 2856.3ms  max 2856.3ms  (n=700)
+PASS
+```
+
+The served rate stays near capacity and the latency increases. `PASS` means
+that the harness kept its schedule. If you get `FAILED` with a send-lag
+message, the machine was busy. Close other programs and run it again.
+
+## Reproduce the blog results
+
+You need an Apple Silicon Mac and vLLM 0.30.0. Start the server with the
+[runbook](docs/vllm-metal-runbook.md), section 1. Then:
+
+```bash
+./target/release/satlab --config smoke.json --runs-dir runs/smoke    # check the streaming contract
+.venv/bin/python scripts/sweep.py sweep --runs-dir runs/my-sweep --server-notes "<launch flags>"   # 9 rates x 3 repeats, about 50 min
+.venv/bin/python scripts/sweep.py analyze --runs-dir runs/my-sweep  # tables and charts
+```
+
+The Python setup is in [Start](#start).
+
+## About
+
 This project tests when an LLM server cannot keep up with its load. This
 condition is saturation. The project also shows how to find saturation when the
 server does not report it.
@@ -13,7 +71,7 @@ The repository has three parts:
    that runs vLLM (Metal) with a 4-bit Llama 3.1 8B model.
 
 The project started as a talk, "Fast Models, Slow Systems". The file
-[`talk.md`](talk.md) is the outline of that talk.
+[`docs/talk.md`](docs/talk.md) is the outline of that talk.
 
 ## The main idea
 
@@ -152,7 +210,8 @@ setup error.
 
 ## Run records
 
-Each run writes a folder in `runs/`. Git ignores this folder.
+Each run writes a folder in `runs/`. Git ignores this folder. Nine real run
+folders are in [`examples/sample-runs/`](examples/sample-runs/).
 
 | File | Content |
 | --- | --- |
@@ -225,12 +284,22 @@ for CPU and cause false timing failures.
   definitions of times, windows, and formulas.
 - [`docs/vllm-metal-runbook.md`](docs/vllm-metal-runbook.md): commands to
   repeat the vLLM Metal runs.
-- [`talk.md`](talk.md): the talk outline, objections, and known gaps.
+- [`docs/talk.md`](docs/talk.md): the talk outline, objections, and known gaps.
 
 ## Limits
 
-- The saved run data (`runs/`) is not in the repository. You must make your own
-  runs to get the numbers.
-- The results are for one Apple M4 Pro, one 4-bit 8B model, 16 output tokens,
-  and one short prompt. Long prompts and large models were not tested.
-- The client and the server run on the same computer.
+See [Scope and limits](#saturation-lab) at the top. Also:
+
+- Only a sample of the saved run data is in the repository
+  ([`examples/sample-runs/`](examples/sample-runs/)). Make your own runs for
+  the full set.
+- Long prompts and large models were not tested.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT), at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in this project by you, as defined in the Apache-2.0 license,
+shall be dual licensed as above, without any additional terms or conditions.

@@ -31,7 +31,9 @@ pub enum Arrival {
     Uniform,
     Poisson,
     /// Gamma inter-arrivals with this coefficient of variation: `{"gamma": {"cv": 2.0}}`. cv 1 is Poisson; larger is burstier.
-    Gamma { cv: f64 },
+    Gamma {
+        cv: f64,
+    },
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

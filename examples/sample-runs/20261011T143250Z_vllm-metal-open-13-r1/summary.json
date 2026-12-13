@@ -1,0 +1,75 @@
+{
+  "mode": "open",
+  "git_sha": "unknown",
+  "target_url": "http://127.0.0.1:8000",
+  "requested_rate_hz": 13.0,
+  "sent_rate_hz": 13.0,
+  "served_rate_hz": 10.44,
+  "output_token_rate_hz": 185.06,
+  "counters": {
+    "intended": 780,
+    "fired": 780,
+    "clipped": 0
+  },
+  "records": {
+    "recorded": 780,
+    "dropped": 0,
+    "in_window": 650,
+    "in_window_ok": 650,
+    "in_window_errors": 0,
+    "in_window_timeouts": 0,
+    "in_window_stream_errors": 0,
+    "completed_in_window_ok": 522,
+    "output_tokens": 10400,
+    "output_tokens_in_window": 9253,
+    "late_dispatches": 0,
+    "late_dispatch_fraction": 0.0,
+    "warmup_rows": 130,
+    "by_status": {
+      "ok": 780
+    },
+    "successful_e2e_ns": {
+      "count": 650,
+      "p50": 13337886719,
+      "p95": 16382951423,
+      "p99": 16752050175,
+      "p999": 16944988159,
+      "max": 16944988159
+    },
+    "successful_ttft_ns": {
+      "count": 650,
+      "p50": 1957691391,
+      "p95": 2696937471,
+      "p99": 2931818495,
+      "p999": 3017801727,
+      "max": 3017801727
+    },
+    "successful_tpot_ns": {
+      "count": 650,
+      "p50": 767033343,
+      "p95": 943194111,
+      "p99": 950534143,
+      "p999": 950534143,
+      "max": 950534143
+    },
+    "itl_ns": {
+      "count": 9750,
+      "p50": 789577727,
+      "p95": 1004535807,
+      "p99": 1009778687,
+      "p999": 1009778687,
+      "max": 1010302975
+    },
+    "send_lag_ns": {
+      "count": 650,
+      "p50": 1928191,
+      "p95": 2686975,
+      "p99": 2869247,
+      "p999": 7311359,
+      "max": 7311359
+    }
+  },
+  "wakeup_floor_ns": 934250,
+  "send_lag_budget_ns": 7692307,
+  "failure_reasons": []
+}

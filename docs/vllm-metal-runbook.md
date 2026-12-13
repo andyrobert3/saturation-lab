@@ -13,7 +13,7 @@ this Mac saturates. They do not predict GPU throughput.
 ```bash
 brew tap vllm-project/vllm-metal https://github.com/vllm-project/vllm-metal
 brew install vllm-project/vllm-metal/vllm-metal
-vllm --version
+vllm --version   # expect 0.30.0, the version used for the saved results
 
 vllm serve mlx-community/Meta-Llama-3.1-8B-Instruct-4bit \
   --host 127.0.0.1 --port 8000 --max-model-len 8192 --gpu-memory-utilization 0.60 \
