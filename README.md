@@ -12,9 +12,9 @@
 > - The capacity margin is very small. At 12 req/s, the margin is about 0.2%.
 >   A small change in GPU clock can move the server into overload.
 
-![Served and good requests per second against offered rate. Served rate stops near 11.3 req/s; good requests fall to 0 at 12 req/s.](docs/img/saturation.png)
+![Served and good requests per second against offered rate. In these 60 s runs, served rate stops near 11.3 req/s; good requests fall to 0 at 12 req/s.](docs/img/saturation.png)
 
-*Open-loop sweep on vLLM 0.30.0, one 60 s run for each rate. The data is in
+*Open-loop sweep on vLLM 0.30.0, one 60 s run for each rate, 11 Oct 2026. The data is in
 [`examples/sample-runs/`](examples/sample-runs/).*
 
 ## 60-second quick start
@@ -87,6 +87,8 @@ tokens per second. It shared this pipe between all admitted requests. When the
 load went above the limit, the requests did not wait in a visible queue. Each
 request became slower at the same time.
 
+60 s evenly spaced runs, 11 Oct 2026:
+
 | Offered req/s | Served req/s | Good req/s | p95 E2E | Unfinished at end |
 | ---: | ---: | ---: | ---: | ---: |
 | 6.5 | 6.50 | 6.50 | 2.35 s | 14 |
@@ -99,10 +101,28 @@ Notes on the table:
 
 - A good request has a time to first token (TTFT) of 1 s or less. Its
   end-to-end time (E2E) is 5 s or less.
-- The numbers come from a 60 s test with evenly spaced arrivals.
+- Each number is the median of 3 runs of 60 s, with a 10 s warmup. The first
+  run at each rate is in [`examples/sample-runs/`](examples/sample-runs/).
 - During this test, there were no errors. The server `waiting` gauge showed 0.
   The harness verdict was `PASS`.
-- A closed loop with 32 workers gave 12.8 req/s at a p95 E2E of 2.6 s.
+- A closed loop with 32 workers gave 12.8 req/s at a p95 E2E of 2.6 s. This
+  is the median of 3 runs of 60 s, on 28 Sep 2026.
+
+The blog post uses later runs from Task 8 of the
+[methodology review](docs/methodology-review.md) (18 Oct 2026). The run
+folders for these runs are not in the repository.
+
+- Overload: two runs of 120 s at 16.5 req/s served 11.92 and 11.93 req/s in
+  the 60–120 s window. See "Results of the 8a re-run" in the review.
+- SLO capacity: at 11 req/s, all requests were good in two runs of 120 s. At
+  12 req/s, none were good. See "Results of 8a", result 8a.3.
+- Closed loop: a separate 60 s run with 32 workers served 12.16 req/s with 0
+  errors. Its E2E p50 was 2.66 s and its TTFT p50 was 1.04 s. The review gives
+  this run only as 192 tok/s (result 8a.9).
+
+The 120 s runs show more served requests under overload because they use a
+30 s warmup. In the 60 s runs, the batch still grows during the measurement
+window (threat 1 in the review).
 
 The methodology review later checked these first results. It corrected some
 of them. For example, the review did not confirm that throughput falls under
